@@ -133,7 +133,7 @@ class LobbyListView(arcade.View):
                             lobby_id, 
                             self.ip_adress, 
                             self.port, 
-                            self.username
+                            self.username,
                             self.lobby_count
                         )
 
