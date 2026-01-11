@@ -40,17 +40,22 @@ def connect_to_server(server_address=SERVER_ADRESS, port=PORT):
 
 def start_receive_thread(client_socket, server_queue):
     buffer = ""
+    bad_message_count = 0
+    MAX_BAD_MESSAGES = 5
+    
+    # 1. Set a timeout so recv() wakes up every 1.0 second
     client_socket.sock.settimeout(1.0) 
     
     try:
         while True:
+            # --- GLOBAL TIMEOUT CHECK ---
             time_since_response = time.time() - client_socket.last_response
             if time_since_response > TIMEOUT_LIMIT:
                 print(f"[Timeout] No data for {time_since_response:.1f}s. Disconnecting.")
-                # We break the loop ourselves. No other thread closes the socket.
-                break 
+                break # Break loop manually
 
             try:
+                # 2. Try to read data
                 data = client_socket.recv(1024)
             
             except socket.timeout:
@@ -69,9 +74,23 @@ def start_receive_thread(client_socket, server_queue):
             while "\n" in buffer:
                 message, buffer = buffer.split("\n", 1)
                 message = message.strip()
-                if message and "HEARTPOP" not in message:
-                    server_queue.put(message)
+                
+                if message:
+                    if not message.startswith("REV"):
+                        bad_message_count += 1
+                        if bad_message_count >= MAX_BAD_MESSAGES:
+                            raise ConnectionAbortedError("Too many invalid messages.")
+                    else:
+                        # Reset counter on valid message
+                        bad_message_count = 0 
 
+                        if "HEARTPOP" in message:
+                            continue
+
+                        server_queue.put(message)
+
+    except (ConnectionResetError, ConnectionAbortedError):
+        print("[Server Thread] Connection dropped.")
     except Exception as e:
         print(f"[Server Thread] Error: {e}")
     
