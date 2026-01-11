@@ -114,6 +114,7 @@ class LobbyView(arcade.View):
         self.manager.add(message_box)
 
     def connect_and_start(self):
+        self.start_button.disabled = True
         self.username = self.username_input.text
         target_ip = self.ip_input.text
 
@@ -124,12 +125,12 @@ class LobbyView(arcade.View):
 
         target_port = int(self.port_input.text)
 
-        # 3. Attempt Connection
         client_socket = connect_to_server(target_ip, target_port)
 
         if client_socket is None:
             print("[Main Thread] FAILED to connect.")
             self.show_error_popup(f"Connection Failed.\n\nCould not reach:\n{target_ip}:{target_port}")
+            self.start_button.disabled = False
             return
 
         print("[Main Thread] Successfully connected.")
@@ -208,12 +209,14 @@ class LobbyView(arcade.View):
                             lobby_id,
                             self.ip_adress,
                             self.port,
-                            self.username
+                            self.username,
+                            5
                         )
                         self.window.show_view(game_view)
                         return
                     elif params[1] == "SERVER_DISCONNECT":
                         self.show_error_popup("Disconnected from server.")
+                        self.start_button.disabled = True
                         return
                     else:
                         print(f"[WARNING] Unknown command received: {message}")

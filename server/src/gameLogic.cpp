@@ -42,13 +42,10 @@ int getWinnerResults(int board[][8]) {
 }
 
 bool processMove(int x, int y, int board[][8], int player, bool apply) {
-      // 1. Bounds Check
       if (x < 0 || x >= 8 || y < 0 || y >= 8) return false;
 
-      // 2. Occupied Check: You cannot place a piece on top of another player
-      // We allow 0 (Empty) and 3 (Hint)
+      // You cannot place a piece on top of another player
       if (board[y][x] == 1 || board[y][x] == 2) {
-            std::cout << "hovno" << std::endl;
             return false; 
       }
 
@@ -74,36 +71,30 @@ bool processMove(int x, int y, int board[][8], int player, bool apply) {
                   currY += dy[i];
                   } 
                   else if (board[currY][currX] == player) {
-                  // Found our own piece!
-                  if (found_opponent) {
-                        // SANDWICH CONFIRMED
-                        valid_move = true;
+                        if (found_opponent) {
+                              valid_move = true;
 
-                        // Optimization: If we are only checking (hints), we can stop now!
-                        if (!apply) return true;
+                              if (!apply) return true;
 
-                        // If applying, walk BACKWARDS and flip
-                        int flipX = currX - dx[i];
-                        int flipY = currY - dy[i];
-                        while (flipX != x || flipY != y) {
-                              board[flipY][flipX] = player;
-                              flipX -= dx[i];
-                              flipY -= dy[i];
+                              // If applying, walk BACKWARDS and flip
+                              int flipX = currX - dx[i];
+                              int flipY = currY - dy[i];
+                              while (flipX != x || flipY != y) {
+                                    board[flipY][flipX] = player;
+                                    flipX -= dx[i];
+                                    flipY -= dy[i];
+                              }
                         }
-                  }
-                  break; // Stop looking in this direction (we hit our own piece)
+                        break;
                   } 
                   else {
-                  // Hit an Empty cell (0) or Hint (3) -> Sandwich broken
-                  break; 
+                        break; 
                   }
             }
       }
       
-      // 3. Final Placement
       if (valid_move && apply) {
             board[y][x] = player;
-            // std::cout << "Move applied at " << x << "," << y << std::endl;
       }
 
       return valid_move;
@@ -119,10 +110,9 @@ bool getAvaiableMoves(int board[][8], int currentPlayer) {
       }
 
       // Calculate new hints
-      for(int y = 0; y < 8; ++y) { // y is Row
-            for(int x = 0; x < 8; ++x) { // x is Column
-                  if(board[y][x] == 0) { // Only check empty spots
-                       // validateMove expects (x, y)
+      for(int y = 0; y < 8; ++y) {
+            for(int x = 0; x < 8; ++x) {
+                  if(board[y][x] == 0) {
                        if(validateMove(x, y, board, currentPlayer)) {
                             board[y][x] = 3; 
                             can_play = true;

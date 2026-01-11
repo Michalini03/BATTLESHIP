@@ -1,9 +1,8 @@
 import arcade
 import arcade.gui
-from game_view import GameView  # Import the GameView
-import queue                  # Import the queue
+from game_view import GameView
+import queue
 
-# Protocol prefix for game-related messages
 GAME_PREFIX = "REV"
 
 class LobbyListView(arcade.View):
@@ -21,6 +20,7 @@ class LobbyListView(arcade.View):
         self.server_queue = server_queue
         self.lobby_count = lobby_count
 
+        # UI Elements
         self.title_label = None
         self.manager = None
         self.v_box = None
@@ -69,13 +69,10 @@ class LobbyListView(arcade.View):
 
     def on_show_view(self):
         """ This is run when we switch to this view """
-        # --- FIX: Create UIManager and run setup here ---
         self.manager = arcade.gui.UIManager(self.window)
         self.setup_lobby_list()
         self.manager.enable()
-        # --- End Fix ---
         
-        # Set the background color
         arcade.set_background_color(self.background_color)
 
 
@@ -88,7 +85,6 @@ class LobbyListView(arcade.View):
         """ Render the screen. """
         self.clear()
 
-        # Draw a title
         if self.title_label:
             self.title_label.draw()
 
@@ -138,6 +134,7 @@ class LobbyListView(arcade.View):
                             self.ip_adress, 
                             self.port, 
                             self.username
+                            self.lobby_count
                         )
 
                         self.window.show_view(game_view)

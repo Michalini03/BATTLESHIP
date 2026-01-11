@@ -1,4 +1,4 @@
-#include "./include/server.h" // Include the server header
+#include "./include/server.h"
 #include <iostream>
 #include <string>
 #include <stdexcept>

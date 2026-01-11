@@ -51,7 +51,6 @@ Lobby::Lobby(int id) {
       getAvaiableMoves(board, PLAYER_ONE);
 }
 
-// GETTERS
 int Lobby::getId() const {
       return this->lobbyId;
 }
@@ -98,7 +97,6 @@ std::string Lobby::getPlayer2Username() {
       return this->player2->username;
 }
 
-// SETTERS
 void Lobby::setStatus(int newStatus) {
       if (newStatus < 0) return;
       this->status = newStatus;
@@ -122,7 +120,6 @@ int Lobby::setPlayer(Player* player) {
 }
 
 
-// RELATED TO RECONNECTION
 bool Lobby::isUserConnected(int clientSocket) {
       if (player1 != nullptr && player1->socket == clientSocket || player2 != nullptr && player2->socket == clientSocket) {
             return true;
@@ -177,8 +174,7 @@ void Lobby::removePlayer(int socket) {
                   std::cout << "[LOBBY " << lobbyId << "] Player 2 left the lobby." << std::endl;
             }
 
-            // A player is "Gone" if the pointer is null (Empty slot) 
-            // OR if the socket is -1 (Zombie/Disconnected player waiting for cleanup)
+            // Check if both players are gone
             bool p1Gone = (player1 == nullptr || player1->socket == -1);
             bool p2Gone = (player2 == nullptr || player2->socket == -1);
 
@@ -234,7 +230,7 @@ bool Lobby::validateAndApplyMove(int x, int y, int player) {
                         std::cout << "[LOBBY " << lobbyId << "] Turn passed back to Player " << player << std::endl;
                   } 
                   else {
-                        // Neither can play (GAME OVER) ---
+                        // Neither can play (GAME OVER)
                         std::cout << "[LOBBY " << lobbyId << "] No moves possible for anyone. GAME OVER." << std::endl;
                         setStatus(ENDED_STATUS);
                   }
@@ -309,7 +305,7 @@ void Lobby::restartGame() {
 
     p1WantsRematch = false;
     p2WantsRematch = false;
-    status = 1; // Set back to Active Game
+    status = 1;
 
     // Clear Board
     for (int i = 0; i < 8; ++i) {
@@ -318,7 +314,7 @@ void Lobby::restartGame() {
         }
     }
 
-    // Re-initialize Pieces (Standard or Custom State)
+    // Re-initialize Pieces
     board[3][3] = PLAYER_ONE;
     board[4][4] = PLAYER_ONE;
     board[3][4] = PLAYER_TWO;

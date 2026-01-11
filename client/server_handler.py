@@ -31,7 +31,6 @@ def connect_to_server(server_address=SERVER_ADRESS, port=PORT):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.connect((server_address, port))
 
-        # Wrap the socket in our custom class so we can store the timestamp
         return GameSocket(sock)
 
     except socket.error as e:

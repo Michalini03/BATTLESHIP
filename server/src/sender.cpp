@@ -39,7 +39,7 @@ int sendReconnectInfo(int clientSocket) {
 int sendStartingPlayerInfo(int clientSocket, std::string player1, std::string player2, int playerNumber, Lobby& lobby) {
     std::string prefix(PREFIX_GAME);
     std::cout << "Sending state" << std::endl;
-    // Send START message
+
     std::string message = prefix + " START " + std::to_string(playerNumber);
     message += " " + player1 + " " + player2 + " " + std::to_string(lobby.getId());
     message += "\n";

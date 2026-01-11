@@ -1,5 +1,5 @@
 #include "../include/handler.h"
-#include "../include/sender.h" // Handler needs to send responses
+#include "../include/sender.h"
 #include "../include/global.h"
 #include <iostream>
 #include <sstream>
@@ -8,7 +8,6 @@
 #include <iterator>
 #include <sys/socket.h>
 
-// Note: Globals (lobbies, mutexes) are extern'd in globals.h
 std::vector<std::string> splitMessage(const std::string &s) {
     std::istringstream iss(s);
     return std::vector<std::string>{std::istream_iterator<std::string>{iss},
@@ -80,8 +79,6 @@ void handleMessage(int clientSocket, const char* message, Player& player) {
                     
                     int result = handleLobbyJoin(clientSocket, lobbyId, player);
                     
-                    // result 1: Joined as P1 (Waiting)
-                    // result 2: Joined as P2 (Game Start)
                     if (result == 1) {
                         player.state = STATE_WAITING;
                     } 
@@ -241,7 +238,7 @@ int handleMoving(int x, int y, int clientSocket, int lobbyId) {
 
     int clientSocket1 = -1, clientSocket2 = -1;
     bool valid = false;
-    std::string boardStateMsg; // We will store the message here safely
+    std::string boardStateMsg;
     std::string extraMsg;      // For END or PASS
     
     Lobby *lobby = nullptr;

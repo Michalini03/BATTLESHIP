@@ -15,7 +15,7 @@ class Board(ShapeElementList):
         self.create_walls()
 
     def create_walls(self):
-        """Create wall shapes based on the grid"""
+        """Creates the grid"""
         wall_color = arcade.color.BLACK
         wall_width = GAME_WIDTH / BOARD_SIZE
         wall_height = WINDOW_HEIGHT / BOARD_SIZE
@@ -42,8 +42,6 @@ class Board(ShapeElementList):
                 
                 # Draw Hints (Calculated here)
                 elif self.grid[row][col] == 3:
-                    # FIX: CenterX uses COL, CenterY uses ROW
-                    # FIX: We must invert ROW because Arcade draws Y-Up, C++ is Y-Down
                     inverted_row = (BOARD_SIZE - 1) - row
                     
                     centerX = (col * cell_width) + (cell_width / 2)
@@ -59,16 +57,14 @@ class Board(ShapeElementList):
         cell_width = GAME_WIDTH / BOARD_SIZE
         cell_height = WINDOW_HEIGHT / BOARD_SIZE
 
-        # Iterate 0 to 63
         for i in range(len(state_string)):
             
-            # 1. C++ Logic Coords (Top-Left Origin)
-            row = i // BOARD_SIZE  # Row 0 is Top
-            col = i % BOARD_SIZE   # Col 0 is Left
+            row = i // BOARD_SIZE
+            col = i % BOARD_SIZE 
             
             token = int(state_string[i])
 
-            # 2. Arcade Screen Coords (Bottom-Left Origin)
+            
             # X matches Col directly
             posX = (col * cell_width) + (cell_width / 2)
             
@@ -76,7 +72,6 @@ class Board(ShapeElementList):
             inverted_row = (BOARD_SIZE - 1) - row
             posY = (inverted_row * cell_height) + (cell_height / 2)
 
-            # 3. Store in Grid
             if token == 0:
                 self.grid[row][col] = 0
             elif token == 1:

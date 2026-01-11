@@ -1,4 +1,3 @@
-# Variables
 SERVER_SRCS = server/main.cpp \
               server/src/server.cpp \
               server/src/handler.cpp \
@@ -9,7 +8,7 @@ SERVER_SRCS = server/main.cpp \
 SERVER_BIN = server/server
 VENV_ACTIVATE = .venv/bin/activate
 
-# Default target (runs when you just type `make`)
+
 all: $(SERVER_BIN)
 
 # Compile the server

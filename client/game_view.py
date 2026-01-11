@@ -11,8 +11,7 @@ GAME_WIDTH = 900
 WINDOW_WIDTH = 1280
 WINDOW_HEIGHT = 720
 BOARD_SIZE = 8
-# --- Constant for the UI sidebar ---
-UI_WIDTH = WINDOW_WIDTH - GAME_WIDTH  # This is 200px
+UI_WIDTH = WINDOW_WIDTH - GAME_WIDTH
 RIGHT_MARGIN = UI_WIDTH // 7.5
 
 PREFIX = "REV"
@@ -23,14 +22,13 @@ class GameView(arcade.View):
     Main application class.
     """
 
-    def __init__(self, client_socket, server_queue, current_player: int, username_one: str = "Player 1", username_two: str = "Player 2", lobby_id: int = -1, server_ip: str = "", server_port: int = 0, my_username: str = ""):
+    def __init__(self, client_socket, server_queue, current_player: int, username_one: str = "Player 1", username_two: str = "Player 2", lobby_id: int = -1, server_ip: str = "", server_port: int = 0, my_username: str = "",
+                 lobby_count: int = 5):
         """
         Initializer
         """
-        # Call the parent class initializer
         super().__init__()
 
-        # --- GUI Manager ---
         self.manager = arcade.gui.UIManager()
 
         # Variables that will hold sprite lists
@@ -38,6 +36,7 @@ class GameView(arcade.View):
         self.current_player = current_player
 
         self.lobby_id = lobby_id
+        self.lobby_count = lobby_count
         self.username_one = username_one
         self.username_two = username_two
 
@@ -53,7 +52,6 @@ class GameView(arcade.View):
         self.is_reconnecting = False
         self.attempts = 0
 
-
         # Labels
         self.player1_score_label = None
         self.player2_score_label = None
@@ -68,7 +66,6 @@ class GameView(arcade.View):
         # Set up the player info
         self.board = Board()
 
-        # Set the background color
         self.background_color = arcade.color.AMAZON
 
     def setup_game(self):
@@ -78,22 +75,18 @@ class GameView(arcade.View):
 
     def on_show_view(self):
         """ This is run when we switch to this view """
-        # Enable the UIManager
         self.manager.enable()
         self.setup_game()
-        # Set the background color
         arcade.set_background_color(self.background_color)
 
     def on_hide_view(self):
         """ This is run when we switch away from this view """
-        # Disable the UIManager
         self.manager.disable()
 
     def on_draw(self):
         """
         Render the screen.
         """
-        # This command has to happen before we start drawing
         self.clear()
 
         if self.board:
@@ -101,22 +94,16 @@ class GameView(arcade.View):
         self.manager.draw()
         
         # --- DRAW ACTIVE PLAYER GREEN DOT ---
-        # X Position: Slightly to the left of the sidebar text
         dot_x = WINDOW_WIDTH - UI_WIDTH + 30 
         
         target_y = 0
         
         if self.active_player == 1:
-            # Player 1 is at the top. 
-            # WINDOW_HEIGHT - Margin - Half Height of Box (~50px offset)
             target_y = WINDOW_HEIGHT - RIGHT_MARGIN - 50 
             
         elif self.active_player == 2:
-            # Player 2 is below Player 1.
-            # Adjusted offset for the second box
             target_y = WINDOW_HEIGHT - RIGHT_MARGIN - 160
 
-        # Draw the dot if we have a valid target
         if target_y > 0:
             arcade.draw_circle_filled(
                 center_x=dot_x, 
@@ -125,7 +112,6 @@ class GameView(arcade.View):
                 color=arcade.color.BRIGHT_GREEN
             )
             
-            # Optional: Add a white outline
             arcade.draw_circle_outline(
                 center_x=dot_x, 
                 center_y=target_y, 
@@ -148,6 +134,7 @@ class GameView(arcade.View):
         thread.start()
 
     def create_reconnect_box(self):
+        """ Creates or updates the reconnect modal box """
         if getattr(self, "reconnect_box", None):
             self.manager.remove(self.reconnect_box)
             self.reconnect_box = None
@@ -240,9 +227,8 @@ class GameView(arcade.View):
         def on_message_box_close(event):
             from lobby_list_view import LobbyListView
             # Refresh lobby list logic
-            self.window.show_view(LobbyListView(5, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
+            self.window.show_view(LobbyListView(self.lobby_count, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
             
-            # Send Exit command
             try:
                 message = f"{PREFIX} EXIT {self.lobby_id}\n"
                 print(f"[GameView] Leaving the game!")
@@ -271,7 +257,7 @@ class GameView(arcade.View):
                 print(f"[GameView] Failed to send exit command: {e}")
 
             from lobby_list_view import LobbyListView
-            self.window.show_view(LobbyListView(5, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
+            self.window.show_view(LobbyListView(self.lobby_count, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
         
         self.manager.add(message_box)
 
@@ -304,7 +290,7 @@ class GameView(arcade.View):
                 except:
                     pass
                 from lobby_list_view import LobbyListView
-                self.window.show_view(LobbyListView(5, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
+                self.window.show_view(LobbyListView(self.lobby_count, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
             
             elif action == "Rematch":
                 print("[GameView] Rematch requested.")
@@ -316,7 +302,6 @@ class GameView(arcade.View):
                     self.manager.remove(self.end_box)
                     self.end_box = None
                 
-                # 2. Show the waiting box
                 self.show_waiting_for_rematch_popup()
                 
         self.manager.add(self.end_box)
@@ -328,7 +313,7 @@ class GameView(arcade.View):
             width=350,
             height=200,
             message_text="Waiting for opponent\nto accept rematch...",
-            buttons=["Cancel"] # No buttons, they must wait or the opponent triggers the start
+            buttons=["Cancel"]
         )
         def rematch_box(event):
             try:
@@ -338,7 +323,7 @@ class GameView(arcade.View):
                 print(f"[GameView] Failed to send exit command: {e}")
 
             from lobby_list_view import LobbyListView
-            self.window.show_view(LobbyListView(5, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
+            self.window.show_view(LobbyListView(self.lobby_count, self.client_socket, self.server_queue, self.server_ip, self.server_port, self.my_username))
         
         self.manager.add(self.rematch_box)
 
@@ -359,7 +344,6 @@ class GameView(arcade.View):
                 if message is None or message.strip() == "":
                     continue
                 print(f"[GameView] Message from server: {message}")
-                # --- PROCESS SERVER MESSAGES HERE ---
 
                 params = message.split()
                 if params[0] == PREFIX:
@@ -380,7 +364,6 @@ class GameView(arcade.View):
                             self.manager.remove(self.reconnect_box)
                             self.reconnect_box = None
 
-                        # Soft Reset the Client State
                         self.board = Board()
                         self.active_player = 1
 
@@ -390,7 +373,6 @@ class GameView(arcade.View):
                         print("[GameView] Game resumed!")
 
                     elif command == "STATE":
-                        # Params: PREFIX STATE <BOARD> <SCORE1> <SCORE2>
                         self.board.set_state(params[2])
                         score1 = params[3]
                         score2 = params[4]
@@ -398,18 +380,20 @@ class GameView(arcade.View):
                             self.player1_score_label.text = str(score1)
                         if self.player2_score_label:
                             self.player2_score_label.text = str(score2)
-                        # Update Active Player for the Green Dot
                         self.active_player = int(params[5])
+                        
                         # Clear warning text if it was showing a pass
                         if self.status_label:
                             self.status_label.text = "Game in progress..."
                             self.status_label.style = {"text_color": arcade.color.YELLOW}
+                            
                     elif command == "SERVER_DISCONNECT":
                         print("[GameView] Disconnected from server.")
                         self.show_server_error_popup()
                     elif command == "DISCONNECT":
                         player_num = int(params[2])
                         player_name: str = self.username_one if player_num == 1 else self.username_two
+                        
                         # Check if we are currently looking at the Game Over / Rematch screen
                         if getattr(self, "rematch_box", None) or getattr(self, "end_box", None):
                             if self.rematch_box:
@@ -459,10 +443,8 @@ class GameView(arcade.View):
         """
         Called when the user presses a mouse button.
         """
-        # If the click is on the UI, let the UIManager handle it and stop
         if self.manager.on_mouse_press(x, y, button, key_modifiers):
             return
-        # Check if the click is outside the game board
         if x > GAME_WIDTH:
             return
 
@@ -481,10 +463,10 @@ class GameView(arcade.View):
             vertical=True, 
             space_between=5,
             padding=(10, 10, 10, 10),
-            bg_color=(40, 40, 40, 150) # Dark, semi-transparent
+            bg_color=(40, 40, 40, 150)
         )
 
-        # Username Label (with player's stone color)
+        # Username Label
         username_label = arcade.gui.UILabel(
             text=username,
             font_size=18,
@@ -521,10 +503,8 @@ class GameView(arcade.View):
     def prepare_ui(self):
         """ Prepare the UI elements """
 
-        # This main layout will anchor our UI to the top right
         self.ui_anchor_layout = arcade.gui.UIAnchorLayout()
 
-        # Create the main vertical box for the UI sidebar
         ui_box = arcade.gui.UIBoxLayout(
             vertical=True,
             width=UI_WIDTH - RIGHT_MARGIN,

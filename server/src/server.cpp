@@ -14,7 +14,6 @@
 #include <mutex>
 #include <vector>
 
-// Define Globals Here
 std::vector<Lobby> lobbies; 
 std::vector<int> clientSockets; 
 std::mutex clients_mutex;
@@ -93,7 +92,6 @@ void handleClientLogic(int clientSocket) {
     std::string dataBuffer = ""; 
     char tempBuffer[1024];
 
-    // Create new player
     Player *new_player = nullptr;
 
     // 8s timeout for pingpong
