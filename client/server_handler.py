@@ -39,78 +39,63 @@ def connect_to_server(server_address=SERVER_ADRESS, port=PORT):
 
 
 def start_receive_thread(client_socket, server_queue):
-    """
-    Handles receiving data. Uses a buffer to fix split packets.
-    Updates the 'last_response' timestamp on every valid message.
-    """
     buffer = ""
-    bad_message_count = 0
-    MAX_BAD_MESSAGES = 5
-
+    client_socket.sock.settimeout(1.0) 
+    
     try:
         while True:
-            if client_socket.sock.fileno() == -1:
-                break
+            time_since_response = time.time() - client_socket.last_response
+            if time_since_response > TIMEOUT_LIMIT:
+                print(f"[Timeout] No data for {time_since_response:.1f}s. Disconnecting.")
+                # We break the loop ourselves. No other thread closes the socket.
+                break 
+
+            try:
+                data = client_socket.recv(1024)
             
-            data = client_socket.recv(1024)
+            except socket.timeout:
+                continue 
+            
+            except OSError:
+                break
+
             if not data:
-                print("[Server Thread] Server closed the connection.")
+                print("[Server Thread] Server closed connection.")
                 break
 
             client_socket.last_response = time.time()
-
             buffer += data.decode('utf-8')
 
             while "\n" in buffer:
                 message, buffer = buffer.split("\n", 1)
                 message = message.strip()
+                if message and "HEARTPOP" not in message:
+                    server_queue.put(message)
 
-                if message:
-                    if not message.startswith("REV"):
-                        bad_message_count += 1
-                        if bad_message_count >= MAX_BAD_MESSAGES:
-                            raise ConnectionAbortedError("Too many invalid messages.")
-                    else:
-                        bad_message_count = 0
-
-                        if "HEARTPOP" in message:
-                            continue
-
-                        server_queue.put(message)
-
-    except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
-        print("[Server Thread] Connection lost.")
     except Exception as e:
         print(f"[Server Thread] Error: {e}")
+    
     finally:
+        print("[Server Thread] Cleanup started.")
         if client_socket:
-            client_socket.close()
+            try:
+                client_socket.close()
+            except:
+                pass
+        
         server_queue.put("REV SERVER_DISCONNECT")
 
 
 def start_heartbeat_thread(client_socket, server_queue):
     """
-    Sends heartbeats AND checks for timeouts.
+    Sends periodic heartbeat messages to the server to keep the connection alive.
     """
-    print(f"[Heartbeat] Started. Ping: {HEARTBEAT_INTERVAL}s, Timeout: {TIMEOUT_LIMIT}s")
-
-    if not hasattr(client_socket, 'last_response'):
-        client_socket.last_response = time.time()
-
     try:
         while True:
             time.sleep(HEARTBEAT_INTERVAL)
+            if client_socket.sock.fileno() == -1: break
+            
             message = "REV HEARTBEAT\n"
             client_socket.sendall(message.encode('utf-8'))
-
-            time_since_last_response = time.time() - client_socket.last_response
-            if time_since_last_response > TIMEOUT_LIMIT:
-                print(f"[Heartbeat] TIMEOUT! No response for {time_since_last_response:.1f}s.")
-                # Closing the socket will trigger the exception in start_receive_thread
-                client_socket.close()
-                return
-
-    except (ConnectionResetError, BrokenPipeError, OSError):
-        return
-    except Exception as e:
-        print(f"[Heartbeat] Error: {e}")
+    except:
+        pass

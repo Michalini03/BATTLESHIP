@@ -187,7 +187,10 @@ class LobbyView(arcade.View):
                 message = self.server_queue.get_nowait()
                 if message.startswith(GAME_PREFIX):
                     params = message.split()
-                    if len(params) > 1 and params[1] == "LOBBY":
+                    
+                    if len(params) < 2: 
+                        continue
+                    if params[1] == "LOBBY":
                         lobby_count = int(params[2])
                         self.window.show_view(LobbyListView(lobby_count, self.client_socket, self.server_queue, self.ip_adress, self.port, self.username))
                         return
@@ -216,7 +219,7 @@ class LobbyView(arcade.View):
                         return
                     elif params[1] == "SERVER_DISCONNECT":
                         self.show_error_popup("Disconnected from server.")
-                        self.start_button.disabled = True
+                        self.start_button.disabled = False
                         return
                     else:
                         print(f"[WARNING] Unknown command received: {message}")
